@@ -28,7 +28,7 @@ useradd -m -g zebra-rs -G sudo -s /usr/bin/bash ${ZEBRA_USER}
 echo "${ZEBRA_USER}:${ZEBRA_USER}" | chpasswd
 echo 'exec /usr/bin/vty' | tee -a /home/${ZEBRA_USER}/.profile
 echo 'exit' > /home/${ZEBRA_USER}/.hushlogin
-chown -R ${ZEBRA_USER}:zebra-rs:/home/${ZEBRA_USER}/
+chown -R ${ZEBRA_USER}:zebra-rs /home/${ZEBRA_USER}/
 
 # Copy zebra-rs.conf
 cat << 'EOF' > /usr/local/bin/copy-zebra-config.sh
