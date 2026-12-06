@@ -561,7 +561,8 @@ tasks:
           task: time
           vars:
             START_TIME: '{{.START_TIME}}'
-      - ./create-zebra-rs.sh {{.UBUNTU26}} {{.ZEBRA_VERSION}} {{.ARCH}}
+      # Optional: "task zebra-rs-build ZEBRA_DEB=<file> CRADLE_DEB=<file>" installs from local .deb files.
+      - ./create-zebra-rs.sh {{.UBUNTU26}} {{.ZEBRA_VERSION}} {{.ARCH}}{{if .ZEBRA_DEB}} --zebra-deb {{.ZEBRA_DEB}}{{end}}{{if .CRADLE_DEB}} --cradle-deb {{.CRADLE_DEB}}{{end}}
 
   zebra-rs-latest:
     desc: "zebra-rs-{{.ZEBRA_VERSION}}"

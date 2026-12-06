@@ -5,6 +5,19 @@ ZEBRA_VERSION=$1
 ARCH=$2
 CODENAME=$3
 
+# Packages placed in this directory by create-zebra-rs.sh are installed from
+# the local file instead of the apt repository.
+LOCAL_DEBS=/root/local-debs
+ZEBRA_PKG="zebra-rs=${ZEBRA_VERSION}"
+if [ -f "${LOCAL_DEBS}/zebra-rs.deb" ]; then
+  ZEBRA_PKG=""
+  # dpkg does not pull in the packages recommended by zebra-rs, so install
+  # cradle-rs from the repository unless it is provided as a local file too.
+  if [ ! -f "${LOCAL_DEBS}/cradle-rs.deb" ]; then
+    ZEBRA_PKG="cradle-rs"
+  fi
+fi
+
 # Install zebra-rs
 install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://zebra.rs/apt/zebra-rs-archive-keyring.asc | sudo tee /etc/apt/keyrings/zebra-rs.asc >/dev/null
@@ -21,7 +34,14 @@ apt-get install -y --allow-downgrades \
   traceroute \
   tshark \
   xh \
-  zebra-rs=${ZEBRA_VERSION}
+  ${ZEBRA_PKG}
+
+# Install the local packages with dpkg: apt would fetch the package from the
+# repository instead whenever the same version is published there.
+for DEB in "${LOCAL_DEBS}"/*.deb; do
+  [ -f "${DEB}" ] || continue
+  dpkg -i "${DEB}" || apt-get install -f -y
+done
 systemctl enable --now zebra-rs.service
 
 useradd -m -g zebra-rs -G sudo -s /usr/bin/bash ${ZEBRA_USER}
